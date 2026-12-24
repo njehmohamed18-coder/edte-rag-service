@@ -19,7 +19,7 @@ def mock_execute_query(
         return [{"urn": params.get("urn")}]
     if "MERGE (c:DocumentChunk" in query:
         return [{"urn": params.get("chunk_urn")}]
-    if "[:REFERENCES]" in query:
+    if "MERGE (c)-[:REFERENCES]->(target)" in query:
         return [{"urn": params.get("target_urn")}]
         
     # Mock Retrieval Query

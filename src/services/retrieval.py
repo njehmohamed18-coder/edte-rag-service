@@ -4,16 +4,29 @@ from src.services.embeddings import EmbeddingService, embedding_service
 from src.services.synthesis import SynthesisService, synthesis_service
 from src.models.domain import QueryRequest, QueryResponse, SourceCitation, GraphContextItem
 
-HYBRID_SEARCH_CYPHER = """
+MAX_GRAPH_HOPS = 3
+
+
+def build_hybrid_search_cypher(hops: int) -> str:
+    """Build the vector search query, expanding `hops` steps from each matched chunk.
+
+    Cypher does not accept parameters as path length bounds, so the validated
+    integer is written into the query text.
+    """
+    if not 1 <= hops <= MAX_GRAPH_HOPS:
+        raise ValueError(f"hops must be between 1 and {MAX_GRAPH_HOPS}")
+    return f"""
 CALL db.index.vector.queryNodes('chunk_embedding_index', $top_k, $question_embedding)
 YIELD node AS chunk, score
-OPTIONAL MATCH (chunk)-[:REFERENCES*1..2]-(entity)
+OPTIONAL MATCH (chunk)-[:REFERENCES]->(direct)-[*0..{hops - 1}]-(entity)
+WHERE NOT entity:DocumentChunk AND NOT entity:Document
 RETURN chunk.urn AS chunk_urn,
        chunk.text AS text_snippet,
        score,
        collect(DISTINCT entity.urn) AS related_entities
 ORDER BY score DESC
 """
+
 
 class RetrievalService:
     def __init__(
@@ -30,7 +43,7 @@ class RetrievalService:
         question_embedding = self.embedder.embed_text(request.question)
         
         records = self.client.execute_query(
-            HYBRID_SEARCH_CYPHER,
+            build_hybrid_search_cypher(request.expand_graph_hops),
             {
                 "question_embedding": question_embedding,
                 "top_k": request.top_k,

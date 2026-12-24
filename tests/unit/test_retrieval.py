@@ -1,6 +1,7 @@
+import pytest
 from typing import Any
 from src.models.domain import QueryRequest
-from src.services.retrieval import RetrievalService
+from src.services.retrieval import RetrievalService, build_hybrid_search_cypher
 from src.services.embeddings import EmbeddingService
 
 class MockNeo4jClient:
@@ -33,3 +34,14 @@ def test_retrieval_service_hybrid_search() -> None:
     entity_urns = [item.entity_urn for item in response.graph_context]
     assert "urn:resource:billing_db:table:invoices" in entity_urns
     assert "urn:role:intern" in entity_urns
+
+
+def test_hops_change_the_graph_expansion() -> None:
+    assert "[*0..0]" in build_hybrid_search_cypher(1)
+    assert "[*0..2]" in build_hybrid_search_cypher(3)
+
+
+@pytest.mark.parametrize("hops", [0, 4])
+def test_hops_outside_range_are_rejected(hops: int) -> None:
+    with pytest.raises(ValueError):
+        build_hybrid_search_cypher(hops)
