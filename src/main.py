@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from src.config import settings
 from src.graph.client import neo4j_client
+from src.graph.schema import bootstrap_schema
 from src.models.domain import (
     IngestTextRequest,
     IngestResponse,
@@ -16,6 +17,7 @@ from src.services.retrieval import retrieval_service
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     neo4j_client.connect()
+    bootstrap_schema(neo4j_client)
     yield
     neo4j_client.close()
 
