@@ -15,14 +15,15 @@ class SynthesisService:
         graph_context: list[GraphContextItem],
     ) -> str:
         context_parts: list[str] = []
-        for s in sources:
-            context_parts.append(f"Text ({s.chunk_urn}): {s.text_snippet}")
+        for number, s in enumerate(sources, start=1):
+            context_parts.append(f"[{number}] Text ({s.chunk_urn}): {s.text_snippet}")
         for g in graph_context:
             context_parts.append(f"Entity: {g.entity_urn} (Connected via {g.connection_type})")
         
         context_text = "\n".join(context_parts)
         prompt = (
             f"Answer the question based ONLY on the following context.\n"
+            f"Cite the text you use by its number, for example [1].\n"
             f"Context:\n{context_text}\n\n"
             f"Question: {question}\nAnswer:"
         )
