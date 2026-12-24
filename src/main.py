@@ -5,8 +5,10 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from src.config import settings
 from src.graph.client import neo4j_client
+from src.graph.repository import graph_repository
 from src.graph.schema import bootstrap_schema
 from src.models.domain import (
+    DocumentSummary,
     IngestResponse,
     IngestTextRequest,
     QueryRequest,
@@ -62,6 +64,15 @@ async def ingest_multipart_file(file: UploadFile = File(...)) -> IngestResponse:
         )
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/v1/rag/documents", response_model=list[DocumentSummary], tags=["Ingestion"])
+def list_documents() -> list[DocumentSummary]:
+    """List ingested documents with their chunk counts and linked entities."""
+    try:
+        return graph_repository.list_documents()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

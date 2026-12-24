@@ -51,28 +51,28 @@ class RetrievalService:
         
         sources: list[SourceCitation] = []
         graph_items: list[GraphContextItem] = []
-        seen_entities: set[str] = set()
-        
+        items_by_urn: dict[str, GraphContextItem] = {}
+
         for record in records:
+            chunk_urn = record.get("chunk_urn", "")
             sources.append(
                 SourceCitation(
-                    chunk_urn=record.get("chunk_urn", ""),
+                    chunk_urn=chunk_urn,
                     score=float(record.get("score", 0.0)),
-                    text_snippet=record.get("text_snippet", "")
+                    text_snippet=record.get("text_snippet", ""),
                 )
             )
-            
+
             for entity_urn in record.get("related_entities", []):
-                if entity_urn and entity_urn not in seen_entities:
-                    seen_entities.add(entity_urn)
-                    graph_items.append(
-                        GraphContextItem(
-                            entity_urn=entity_urn,
-                            related_actors=[],
-                            connection_type="REFERENCES"
-                        )
+                if not entity_urn:
+                    continue
+                if entity_urn not in items_by_urn:
+                    items_by_urn[entity_urn] = GraphContextItem(
+                        entity_urn=entity_urn, connection_type="REFERENCES"
                     )
-                    
+                    graph_items.append(items_by_urn[entity_urn])
+                items_by_urn[entity_urn].chunk_urns.append(chunk_urn)
+
         # Generate the final answer using the LLM
         final_answer = self.synthesizer.generate_answer(
             question=request.question,

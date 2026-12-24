@@ -79,6 +79,7 @@ class SourceCitation(BaseModel):
 
 class GraphContextItem(BaseModel):
     entity_urn: CanonicalURN
+    chunk_urns: list[DocumentChunkURN] = Field(default_factory=list)
     related_actors: list[str] = Field(default_factory=list)
     connection_type: str
 
@@ -107,3 +108,11 @@ class IngestResponse(BaseModel):
     chunks_created: int
     references_linked: int
     execution_time_ms: float
+
+
+class DocumentSummary(BaseModel):
+    urn: DocumentURN
+    title: str
+    uri: str
+    chunk_count: int
+    entity_urns: list[str]

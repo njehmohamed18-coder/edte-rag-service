@@ -81,3 +81,11 @@ def test_vector_search_and_graph_expansion(
     assert FINANCE not in entities(1)
     # Reached through the other document that also references the invoices table.
     assert FINANCE in entities(3)
+
+
+def test_documents_are_listed_with_their_entities(
+    client: Neo4jClient, ingestion: IngestionService
+) -> None:
+    documents = {doc.urn: doc for doc in GraphRAGRepository(client).list_documents()}
+    assert documents["urn:doc:policy"].chunk_count == 1
+    assert INVOICES in documents["urn:doc:policy"].entity_urns

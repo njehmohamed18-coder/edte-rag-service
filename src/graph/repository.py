@@ -1,5 +1,5 @@
 from src.graph.client import Neo4jClient, neo4j_client
-from src.models.domain import DocumentChunkNode, DocumentNode
+from src.models.domain import DocumentChunkNode, DocumentNode, DocumentSummary
 
 MERGE_DOCUMENT_CYPHER = """
 MERGE (d:Document {urn: $urn})
@@ -57,6 +57,19 @@ def _parse_urn_metadata(target_urn: str) -> tuple[str, str]:
     return name, resource_type
 
 
+LIST_DOCUMENTS_CYPHER = """
+MATCH (d:Document)
+OPTIONAL MATCH (d)-[:CONTAINS]->(c:DocumentChunk)
+OPTIONAL MATCH (c)-[:REFERENCES]->(entity)
+RETURN d.urn AS urn,
+       d.title AS title,
+       d.uri AS uri,
+       count(DISTINCT c) AS chunk_count,
+       collect(DISTINCT entity.urn) AS entity_urns
+ORDER BY title
+"""
+
+
 class GraphRAGRepository:
     def __init__(self, client: Neo4jClient | None = None) -> None:
         self.client = client or neo4j_client
@@ -86,6 +99,10 @@ class GraphRAGRepository:
                 },
             )
         return len(chunks)
+
+    def list_documents(self) -> list[DocumentSummary]:
+        records = self.client.execute_query(LIST_DOCUMENTS_CYPHER)
+        return [DocumentSummary(**record) for record in records]
 
     def link_chunk_references(
         self,
