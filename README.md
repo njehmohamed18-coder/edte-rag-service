@@ -142,3 +142,4 @@ Docker setup and uses the dashboard in a real browser.
   `openai` for real answers.
 - Phrases are linked to entities through a small fixed list in `src/services/entity_extractor.py`.
 - It has not yet been tested against a shared database with data from Teams 1, 2 and 3.
+- Written By Abdullah Khawaja 
