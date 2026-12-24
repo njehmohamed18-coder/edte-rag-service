@@ -24,6 +24,7 @@ def main(url: str, output: Path) -> None:
         page.wait_for_timeout(2000)
         page.screenshot(path=output / "knowledge-base.png")
 
+        page.set_viewport_size({"width": 1280, "height": 1050})
         page.get_by_text("Chat", exact=True).click()
         box = page.get_by_placeholder("Ask about your policies")
         box.fill("Can interns modify invoices?")
