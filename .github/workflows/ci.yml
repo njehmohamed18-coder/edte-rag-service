@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy src
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: pytest --ignore=tests/integration/test_neo4j_live.py
+
+  neo4j-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: pytest tests/integration/test_neo4j_live.py -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker/docker-compose.yml up -d --build --wait neo4j rag-service
+      - name: Ingest a document and query it
+        run: |
+          api=http://localhost:8000
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS "$api/health"
+          curl -fsS "$api/api/v1/rag/ingest/text" -H "Content-Type: application/json" \
+            -d '{"doc_id": "policy", "title": "Policy", "content": "Interns must not modify invoices."}'
+          curl -fsS "$api/api/v1/rag/query" -H "Content-Type: application/json" \
+            -d '{"question": "Can interns modify invoices?"}' | tee response.json
+          grep -q "urn:resource:billing_db:table:invoices" response.json
+      - if: failure()
+        run: docker compose -f docker/docker-compose.yml logs
