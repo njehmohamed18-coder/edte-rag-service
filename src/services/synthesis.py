@@ -1,6 +1,7 @@
 import httpx
+
 from src.config import settings
-from src.models.domain import SourceCitation, GraphContextItem
+from src.models.domain import GraphContextItem, SourceCitation
 
 
 class SynthesisService:

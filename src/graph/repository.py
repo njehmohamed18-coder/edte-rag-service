@@ -1,6 +1,5 @@
-from typing import Any
 from src.graph.client import Neo4jClient, neo4j_client
-from src.models.domain import DocumentNode, DocumentChunkNode
+from src.models.domain import DocumentChunkNode, DocumentNode
 
 MERGE_DOCUMENT_CYPHER = """
 MERGE (d:Document {urn: $urn})

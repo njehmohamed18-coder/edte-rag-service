@@ -1,5 +1,5 @@
+from src.models.domain import GraphContextItem, SourceCitation
 from src.services.synthesis import SynthesisService
-from src.models.domain import SourceCitation, GraphContextItem
 
 
 def test_mock_synthesis_returns_valid_string_with_context() -> None:

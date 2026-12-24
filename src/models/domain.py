@@ -1,6 +1,7 @@
 import re
 from typing import Annotated
-from pydantic import BaseModel, Field, AfterValidator
+
+from pydantic import AfterValidator, BaseModel, Field
 
 URN_PATTERNS: dict[str, re.Pattern[str]] = {
     "System": re.compile(r"^urn:system:[a-zA-Z0-9_\-]+$"),

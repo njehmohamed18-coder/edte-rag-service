@@ -1,9 +1,11 @@
 from pathlib import Path
+
 import pytest
+
 from src.services.chunker import (
-    split_text_into_chunks,
     parse_document_content,
     parse_document_file,
+    split_text_into_chunks,
 )
 
 

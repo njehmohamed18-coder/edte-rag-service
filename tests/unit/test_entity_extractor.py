@@ -1,6 +1,7 @@
 from typing import Any
-from src.graph.repository import GraphRAGRepository, MERGE_DOCUMENT_CYPHER, MERGE_CHUNK_CYPHER
-from src.models.domain import DocumentNode, DocumentChunkNode
+
+from src.graph.repository import MERGE_CHUNK_CYPHER, MERGE_DOCUMENT_CYPHER, GraphRAGRepository
+from src.models.domain import DocumentChunkNode, DocumentNode
 from src.services.entity_extractor import extract_referenced_urns
 
 

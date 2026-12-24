@@ -1,5 +1,5 @@
-import streamlit as st
 import httpx
+import streamlit as st
 
 API_BASE = "http://127.0.0.1:8000/api/v1/rag"
 

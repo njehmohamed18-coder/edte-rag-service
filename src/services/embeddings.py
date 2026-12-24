@@ -1,6 +1,8 @@
 import hashlib
 import math
+
 import httpx
+
 from src.config import settings
 
 

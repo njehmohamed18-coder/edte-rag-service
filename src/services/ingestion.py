@@ -1,5 +1,6 @@
-from pathlib import Path
 import time
+from pathlib import Path
+
 from src.graph.repository import GraphRAGRepository, graph_repository
 from src.models.domain import IngestResponse
 from src.services.chunker import (

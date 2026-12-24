@@ -1,12 +1,14 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, UploadFile, File, HTTPException
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
+
 from src.config import settings
 from src.graph.client import neo4j_client
 from src.graph.schema import bootstrap_schema
 from src.models.domain import (
-    IngestTextRequest,
     IngestResponse,
+    IngestTextRequest,
     QueryRequest,
     QueryResponse,
 )

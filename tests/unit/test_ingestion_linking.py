@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Any
+
 from src.graph.repository import GraphRAGRepository
 from src.services.embeddings import EmbeddingService
 from src.services.ingestion import IngestionService

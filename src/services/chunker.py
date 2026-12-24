@@ -1,11 +1,13 @@
 from io import BytesIO
 from pathlib import Path
+
 from pypdf import PdfReader
+
 from src.models.domain import (
-    DocumentNode,
     DocumentChunkNode,
-    build_document_urn,
+    DocumentNode,
     build_chunk_urn,
+    build_document_urn,
     sanitize_identifier,
 )
 

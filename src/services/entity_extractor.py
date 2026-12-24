@@ -1,4 +1,5 @@
 import re
+
 from src.models.domain import validate_canonical_urn
 
 EXPLICIT_URN_REGEX = re.compile(

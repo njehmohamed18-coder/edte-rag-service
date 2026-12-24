@@ -1,6 +1,7 @@
-import typer
-import httpx
 from pathlib import Path
+
+import httpx
+import typer
 from rich.console import Console
 
 app = typer.Typer(help="EDTE Semantic GraphRAG Command Line Interface")

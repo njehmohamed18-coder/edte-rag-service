@@ -1,11 +1,13 @@
 from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
+
 from src.models.domain import (
-    DocumentNode,
     DocumentChunkNode,
-    build_document_urn,
+    DocumentNode,
     build_chunk_urn,
+    build_document_urn,
     validate_canonical_urn,
 )
 

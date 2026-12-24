@@ -1,8 +1,7 @@
-from typing import Any
 from src.graph.client import Neo4jClient, neo4j_client
+from src.models.domain import GraphContextItem, QueryRequest, QueryResponse, SourceCitation
 from src.services.embeddings import EmbeddingService, embedding_service
 from src.services.synthesis import SynthesisService, synthesis_service
-from src.models.domain import QueryRequest, QueryResponse, SourceCitation, GraphContextItem
 
 MAX_GRAPH_HOPS = 3
 

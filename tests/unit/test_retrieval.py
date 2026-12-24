@@ -1,8 +1,11 @@
-import pytest
 from typing import Any
+
+import pytest
+
 from src.models.domain import QueryRequest
-from src.services.retrieval import RetrievalService, build_hybrid_search_cypher
 from src.services.embeddings import EmbeddingService
+from src.services.retrieval import RetrievalService, build_hybrid_search_cypher
+
 
 class MockNeo4jClient:
     def execute_query(self, query: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
