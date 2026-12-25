@@ -48,3 +48,26 @@ def test_hops_change_the_graph_expansion() -> None:
 def test_hops_outside_range_are_rejected(hops: int) -> None:
     with pytest.raises(ValueError):
         build_hybrid_search_cypher(hops)
+
+
+def test_entities_from_other_teams_do_not_break_a_query() -> None:
+    class SharedGraphClient:
+        def execute_query(
+            self, query: str, parameters: dict[str, Any] | None = None
+        ) -> list[dict[str, Any]]:
+            return [
+                {
+                    "chunk_urn": "urn:chunk:policy:0",
+                    "score": 0.9,
+                    "text_snippet": "Text.",
+                    "related_entities": ["urn:department:finance", "urn:role:intern"],
+                }
+            ]
+
+    embedder = EmbeddingService(provider="mock", dimensions=64)
+    service = RetrievalService(SharedGraphClient(), embedder)  # type: ignore[arg-type]
+    response = service.execute_query(QueryRequest(question="Who?"))
+    assert [item.entity_urn for item in response.graph_context] == [
+        "urn:department:finance",
+        "urn:role:intern",
+    ]

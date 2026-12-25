@@ -23,7 +23,7 @@ def build_graph_dot(sources: list[dict[str, Any]], graph_context: list[dict[str,
         lines.append(f"{json.dumps(urn)} [label={json.dumps(label)}];")
     for item in graph_context:
         urn = item["entity_urn"]
-        kind = urn.split(":")[1]
+        kind = urn.split(":")[1] if ":" in urn else "entity"
         label = f"{kind}: {urn.split(':')[-1]}"
         color = ENTITY_COLORS.get(kind, "#ffffff")
         lines.append(f'{json.dumps(urn)} [label={json.dumps(label)}, fillcolor="{color}"];')

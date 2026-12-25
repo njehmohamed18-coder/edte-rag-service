@@ -18,6 +18,18 @@ MERGE (d)-[:CONTAINS]->(c)
 RETURN c.urn AS urn
 """
 
+DELETE_STALE_CHUNKS_CYPHER = """
+MATCH (:Document {urn: $doc_urn})-[:CONTAINS]->(c:DocumentChunk)
+WHERE NOT c.urn IN $chunk_urns
+DETACH DELETE c
+"""
+
+DELETE_STALE_LINKS_CYPHER = """
+MATCH (:DocumentChunk {urn: $chunk_urn})-[r:REFERENCES]->(target)
+WHERE NOT target.urn IN $target_urns
+DELETE r
+"""
+
 LINK_CYPHER_BY_PREFIX: dict[str, str] = {
     "urn:system:": """
     MATCH (c:DocumentChunk {urn: $chunk_urn})
@@ -98,6 +110,11 @@ class GraphRAGRepository:
                     "embedding": chunk.embedding,
                 },
             )
+        # A shorter new version leaves chunks of the old one behind.
+        self.client.execute_query(
+            DELETE_STALE_CHUNKS_CYPHER,
+            {"doc_urn": document.urn, "chunk_urns": [chunk.urn for chunk in chunks]},
+        )
         return len(chunks)
 
     def list_documents(self) -> list[DocumentSummary]:
@@ -109,6 +126,10 @@ class GraphRAGRepository:
         chunk_urn: str,
         referenced_urns: list[str],
     ) -> int:
+        self.client.execute_query(
+            DELETE_STALE_LINKS_CYPHER,
+            {"chunk_urn": chunk_urn, "target_urns": referenced_urns},
+        )
         linked_count = 0
         for target_urn in referenced_urns:
             for prefix, cypher in LINK_CYPHER_BY_PREFIX.items():
