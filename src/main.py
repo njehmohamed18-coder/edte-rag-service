@@ -48,6 +48,8 @@ def ingest_text_payload(request: IngestTextRequest) -> IngestResponse:
             uri=request.uri,
             raw_text=request.content,
         )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

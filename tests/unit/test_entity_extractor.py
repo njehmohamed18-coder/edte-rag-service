@@ -63,4 +63,5 @@ def test_repository_uses_idempotent_merge_statements() -> None:
     ]
     count = repo.upsert_document_and_chunks(doc, chunks)
     assert count == 1
-    assert len(fake_client.queries) == 2
+    # Document, chunk, then removal of chunks from an older version.
+    assert len(fake_client.queries) == 3

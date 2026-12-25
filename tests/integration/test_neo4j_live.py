@@ -89,3 +89,15 @@ def test_documents_are_listed_with_their_entities(
     documents = {doc.urn: doc for doc in GraphRAGRepository(client).list_documents()}
     assert documents["urn:doc:policy"].chunk_count == 1
     assert INVOICES in documents["urn:doc:policy"].entity_urns
+
+
+def test_updating_a_document_removes_its_old_chunks_and_links(
+    client: Neo4jClient, ingestion: IngestionService
+) -> None:
+    ingestion.ingest_text("changing", "Changing", "c.md", "Interns must not edit invoices. " * 60)
+    ingestion.ingest_text("changing", "Changing", "c.md", "Lunch is at noon.")
+    documents = {doc.urn: doc for doc in GraphRAGRepository(client).list_documents()}
+    assert documents["urn:doc:changing"].chunk_count == 1
+    assert documents["urn:doc:changing"].entity_urns == []
+    # The shared entity and the other document's link to it are untouched.
+    assert INVOICES in documents["urn:doc:policy"].entity_urns

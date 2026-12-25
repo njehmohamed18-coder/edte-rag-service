@@ -78,7 +78,8 @@ class SourceCitation(BaseModel):
 
 
 class GraphContextItem(BaseModel):
-    entity_urn: CanonicalURN
+    # Any id: other teams add their own entity types to the shared graph.
+    entity_urn: str
     chunk_urns: list[DocumentChunkURN] = Field(default_factory=list)
     related_actors: list[str] = Field(default_factory=list)
     connection_type: str

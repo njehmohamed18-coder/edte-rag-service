@@ -40,6 +40,9 @@ class IngestionService:
             chunk_overlap=chunk_overlap,
         )
 
+        if not chunks:
+            raise ValueError(f"'{title}' has no readable text.")
+
         total_references = 0
         for chunk in chunks:
             chunk.embedding = self.embedder.embed_text(chunk.text)
